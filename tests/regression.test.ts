@@ -6,7 +6,6 @@ import {
     DemingRegression,
     WeightedDemingRegression,
     DEFAULT_ERROR_RATIO,
-    quantile
 } from "../src/regression";
 
 import {quantiles as qtile } from "jstat-esm";
@@ -55,15 +54,6 @@ test("getBootstrapSample", () => {
         expect(counts[i]).toBeGreaterThan(9500);
         expect(counts[i]).toBeLessThan(10500);
     }
-});
-
-test("Quantiles", () => {
-    let x = [...Array(10000).keys()];
-    let probs = [0.025, 0.05, 0.25, 0.5, 0.75, 0.95, 0.975];
-    let q1 = quantile(x, probs);
-    let q2 = qtile(x, probs, 1, 1);
-    console.log(q1);
-    console.log(q2);
 });
 
 test("Deming Known Slope Intercept", () => {
