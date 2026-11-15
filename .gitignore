@@ -13,7 +13,9 @@ node_modules/
 
 # Testing script
 run-test-doc.cmd
-
+# HTML output from Asciidoctor
 documentation/**/*.html
-
+# Continue configuration
 .continue/
+# Private and temporary files
+etc/private/
