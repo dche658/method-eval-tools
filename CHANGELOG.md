@@ -15,7 +15,7 @@ Note that this project **does not** adhere to [Semantic Versioning](https://semv
 
 ### Fixed
 
-## [1.0.0] - 2026-11-12
+## [1.0.0] - 2026-11-16
 
 Publishing the first version of the add-in.
 
