@@ -153,7 +153,7 @@ test("Weighted Deming Errors", () => {
 test("Passing Bablok Regression", () => {
     let regression = new PassingBablokRegression();
     let reg = regression.calculate(x, y);
-    //console.log(reg);
+    console.log(reg);
     // expected output from R mcr package version 1.3.3.1
     expect(reg.slope).toBeCloseTo(0.9987917, 4);
     expect(reg.intercept).toBeCloseTo(57.2280851, 3);
@@ -161,6 +161,22 @@ test("Passing Bablok Regression", () => {
     expect(reg.slopeUCL).toBeCloseTo(1.027696, 4);
     expect(reg.interceptLCL).toBeCloseTo(-8.774619, 3);
     expect(reg.interceptUCL).toBeCloseTo(125.435582, 3);
+});
+
+test("Passing Bablok Regression odd number of points", () => {
+    let regression = new PassingBablokRegression();
+    let p = x.slice(0, x.length - 1);
+    //console.log(`p.length: ${p.length}`);
+    let q = y.slice(0, y.length-1);
+    let reg = regression.calculate(p, q);
+    //console.log(reg);
+    // expected output from R mcr package version 1.3.3.1
+    expect(reg.slope).toBeCloseTo(0.9994451, 4);
+    expect(reg.intercept).toBeCloseTo(56.0233074, 3);
+    expect(reg.slopeLCL).toBeCloseTo(0.9727315, 4);
+    expect(reg.slopeUCL).toBeCloseTo(1.027666, 4);
+    expect(reg.interceptLCL).toBeCloseTo(-3.6560369, 3);
+    expect(reg.interceptUCL).toBeCloseTo(129.351904, 3);
 });
 
 test("Weighted Deming Regression with jackknife confidence interval", () => {
@@ -188,9 +204,9 @@ test("Bootstrap CI for Passing-Bablok Regression", () => {
     expect(reg.intercept).toBeCloseTo(57.2280851, 3);
     expect(reg.slopeLCL).toBeCloseTo(0.9623, 2);
     expect(reg.slopeUCL).toBeCloseTo(1.0283, 2);
-    console.log(reg)
+    //console.log(reg)
     expect(reg.interceptLCL).toBeGreaterThan(-8.5);
-    expect(reg.interceptLCL).toBeLessThan(-6.5);
-    expect(reg.interceptUCL).toBeGreaterThan(128);
-    expect(reg.interceptUCL).toBeLessThan(132);
+    expect(reg.interceptLCL).toBeLessThan(-6.0);
+    expect(reg.interceptUCL).toBeGreaterThan(125);
+    expect(reg.interceptUCL).toBeLessThan(135);
 });

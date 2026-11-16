@@ -407,14 +407,12 @@ class PassingBablokRegression implements Regression {
     interceptArr.sort((a, b) => a - b);
     interceptLArr.sort((a, b) => a - b);
     interceptUArr.sort((a, b) => a - b);
-    half = Math.floor(n / 2.0) - 1;
 
-    //console.log(`Intercepts: ${interceptArr}; half=${half}`)
-
+    half = Math.floor(n / 2.0);
     if (n % 2 === 0) {
-      intercept = (interceptArr[half] + interceptArr[half + 1]) / 2.0;
-      interceptL = (interceptLArr[half] + interceptLArr[half + 1]) / 2.0;
-      interceptU = (interceptUArr[half] + interceptUArr[half + 1]) / 2.0;
+      intercept = (interceptArr[half-1] + interceptArr[half]) / 2.0;
+      interceptL = (interceptLArr[half-1] + interceptLArr[half]) / 2.0;
+      interceptU = (interceptUArr[half-1] + interceptUArr[half]) / 2.0;
     } else {
       intercept = interceptArr[half];
       interceptL = interceptLArr[half];
