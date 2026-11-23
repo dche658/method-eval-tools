@@ -35,6 +35,8 @@ import {
   DEFAULT_ERROR_RATIO,
 } from "../../regression";
 
+import { areArraysIdenticalOrdered, InputData, processRangeData } from "../../utils";
+
 import { ExcelBlandAltmanChart, ExcelRegressionChart } from "../../charts";
 
 import {
@@ -136,97 +138,6 @@ const useStyles = makeStyles({
   },
 });
 
-/* Interface for the input data
- */
-interface InputData {
-  means: number[];
-  x1: number[];
-  x2: number[];
-  devsq: number[];
-  sd: number;
-  cv: number;
-  size: number;
-  mean: number;
-}
-
-/*
- * Read data from the excel range and copy to an array. If there is more than one column
- * then calculate the mean.
- */
-export function processRangeData(
-  range: Pick<Excel.Range, "rowCount" | "columnCount" | "values">
-): InputData {
-  let means: number[] = [];
-  let size = 0;
-
-  // Validate the range data
-  if (range === null || range === undefined) {
-    throw new Error("Range is null or undefined");
-  }
-  if (range.rowCount === 0 || range.columnCount === 0) {
-    throw new Error("Range is empty");
-  }
-  if (range.columnCount > 2) {
-    throw new Error("Range has more than two columns");
-  }
-  let x1: number[] = [];
-  let x2: number[] = [];
-  let devsq: number[] = [];
-  let sd = 0;
-  let cv = 0;
-  let mean = 0;
-
-  // If the range has two columns then we calculate assuming analysis was done in replicates
-  if (range.columnCount === 2) {
-    // Process two columns
-    for (let i = 0; i < range.rowCount; i++) {
-      for (let j = 0; j < range.columnCount; j++) {
-        const value = range.values[i][j];
-        if (typeof value === "number" && !Number.isFinite(value)) {
-          throw new RangeError(`Range contains a non-finite number at row ${i + 1}, column ${j + 1}.`);
-        }
-      }
-      //console.log(i, typeof range.values[i][0], typeof range.values[i][1]);
-      if (typeof range.values[i][0] === "number" && typeof range.values[i][1] === "number") {
-        x1.push(range.values[i][0]);
-        x2.push(range.values[i][1]);
-        // Calculate sum of squares of deviations
-        devsq.push(
-          Math.pow(range.values[i][0] - (range.values[i][1] + range.values[i][0]) / 2, 2) +
-            Math.pow(range.values[i][1] - (range.values[i][0] + range.values[i][1]) / 2, 2)
-        );
-        // Calculate means for each pair
-        means.push((range.values[i][0] + range.values[i][1]) / 2);
-        size++;
-      }
-    }
-  } else if (range.columnCount === 1) {
-    // Process single column
-    for (let i = 0; i < range.rowCount; i++) {
-      const value = range.values[i][0];
-      if (typeof value === "number" && !Number.isFinite(value)) {
-        throw new RangeError(`Range contains a non-finite number at row ${i + 1}, column 1.`);
-      }
-      if (typeof range.values[i][0] === "number") {
-        x1.push(range.values[i][0]);
-        means.push(range.values[i][0]);
-        size++;
-      }
-    }
-  }
-  if (size < 2) {
-    throw new RangeError("At least two numeric observations are required.");
-  }
-  if (range.columnCount === 2) {
-    // Calculate standard deviation and coefficient of variation of the replicates.
-    sd = Math.sqrt(devsq.reduce((a, b) => a + b, 0) / (size - 1));
-    mean = means.reduce((a, b) => a + b, 0) / size;
-    cv = sd / mean;
-  } else {
-    mean = means.reduce((a, b) => a + b, 0) / size;
-  }
-  return { means: means, x1: x1, x2: x2, devsq: devsq, sd: sd, cv: cv, size: size, mean: mean };
-}
 
 interface RegressionResults {
   slope: number;
@@ -421,6 +332,10 @@ export default function Precision(props: RegressionProps) {
         // Read data and process
         let xData = processRangeData(xRange);
         let yData = processRangeData(yRange);
+        // Check imported column data aligns
+        if (!areArraysIdenticalOrdered(xData.rows_imported, yData.rows_imported)) {
+          throw new RangeError("X and Y ranges do not align. Check each row in X has a corresponding row in Y.");
+        }
         let xArr = xData.means;
         let yArr = yData.means;
         if (xData.size !== yData.size) {
