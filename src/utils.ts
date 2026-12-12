@@ -1,16 +1,16 @@
 /**
  * General Statistical Tools
- * 
+ *
  */
 
 /**
  * Calculate the q th quantile for the given probabilities.
  * Performs linear interpolation if quantiles occur between
  * ranked values.
- * 
- * Created this routine initially but now replace with 
+ *
+ * Created this routine initially but now replace with
  * jstat quantiles for consistency.
- * 
+ *
  * @author Douglas Chesher
  *
  * @param arr must be an array of numeric values
@@ -65,7 +65,7 @@ export function quantile(arr: number[], probs: number[]): number[] {
 export function areArraysIdenticalOrdered(arr1: number[], arr2: number[]): boolean {
   if (arr1.length !== arr2.length) return false;
   return arr1.every((val, index) => val === arr2[index]);
-};
+}
 
 /* Interface for the input data
  */
@@ -121,15 +121,17 @@ export function processRangeData(
       // }
       //console.log(i, typeof range.values[i][0], typeof range.values[i][1]);
       //One or other values in the range is not numeric.
-      if ((typeof range.values[i][0] === "number" && typeof range.values[i][1] !== "number") ||
-        ((typeof range.values[i][0] !== "number" && typeof range.values[i][1] === "number") )) {
-          throw new RangeError(`Row ${i+1} must contain ${range.columnCount} values`);
+      if (
+        (typeof range.values[i][0] === "number" && typeof range.values[i][1] !== "number") ||
+        (typeof range.values[i][0] !== "number" && typeof range.values[i][1] === "number")
+      ) {
+        throw new RangeError(`Row ${i + 1} must contain ${range.columnCount} values`);
       }
       // Both values are numeric
       if (typeof range.values[i][0] === "number" && typeof range.values[i][1] === "number") {
         // Test not NaN
         if (!Number.isFinite(range.values[i][0]) || !Number.isFinite(range.values[i][1])) {
-          throw new RangeError(`Row ${i+1} must contain ${range.columnCount} values`);
+          throw new RangeError(`Row ${i + 1} must contain ${range.columnCount} values`);
         }
         x1.push(range.values[i][0]);
         x2.push(range.values[i][1]);
@@ -147,13 +149,13 @@ export function processRangeData(
   } else if (range.columnCount === 1) {
     // Process single column
     for (let i = 0; i < range.rowCount; i++) {
-      const value = range.values[i][0];
+      // const value = range.values[i][0];
       // if (typeof value === "number" && !Number.isFinite(value)) {
       //   throw new RangeError(`Range contains a non-finite number at row ${i + 1}, column 1.`);
       // }
       if (typeof range.values[i][0] === "number") {
         if (!Number.isFinite(range.values[i][0])) {
-          throw new RangeError(`Row ${i+1} must contain a finite number.`);
+          throw new RangeError(`Row ${i + 1} must contain a finite number.`);
         }
         x1.push(range.values[i][0]);
         means.push(range.values[i][0]);
@@ -173,5 +175,15 @@ export function processRangeData(
   } else {
     mean = means.reduce((a, b) => a + b, 0) / size;
   }
-  return { means: means, x1: x1, x2: x2, devsq: devsq, sd: sd, cv: cv, size: size, mean: mean, rows_imported: rows_imported };
+  return {
+    means: means,
+    x1: x1,
+    x2: x2,
+    devsq: devsq,
+    sd: sd,
+    cv: cv,
+    size: size,
+    mean: mean,
+    rows_imported: rows_imported,
+  };
 }
